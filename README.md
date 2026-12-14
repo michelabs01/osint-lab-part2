@@ -1,48 +1,81 @@
 # 🔍 OSINT Lab — Parte 2: Investigazione Aziendale & Hands-On Lab
 
-Laboratorio pratico di **Open Source Intelligence (OSINT)** pensato per replicare il flusso di lavoro reale di un analista Cyber Threat Intelligence (CTI) durante un audit di esposizione digitale (*External Attack Surface & Digital Footprint Assessment*).
+Laboratorio pratico di **Open Source Intelligence (OSINT)** e **External Attack Surface Assessment**. Prosegue il percorso teorico di **[osint-lab-part1](https://github.com/michelabs01/osint-lab-part1)** dimostrando sul campo come un analista Cyber Threat Intelligence (CTI) individua, correla e documenta fughe di dati su un'infrastruttura aziendale isolata tramite Docker (**NewCompany S.r.l.**).
 
-Questo repository prosegue il percorso teorico avviato in **[osint-lab-part1](https://github.com/michelabs01/osint-lab-part1)**, applicando le tecniche di raccolta e correlazione su un target aziendale simulato e isolato tramite Docker (**NewCompany S.r.l.**).
+## 🎯 Risultati dell'Indagine (Executive Snapshot)
 
-## 🧠 Flusso Operativo dell'Analista OSINT
+Durante l'audit passivo sull'infrastruttura simulata di **NewCompany S.r.l.**, ho ricostruito l'intera catena di esposizione partendo da una singola pagina web pubblica fino a credenziali di database e account compromessi:
+
+* **2 Server Identificati:** Sito di produzione (`:8080`) + Portale di Staging dimenticato online senza autenticazione (`:8081`).
+* **3 Dipendenti Profilati:** Ricostruita la naming convention email (`i.cognome@newcompany.it`), ruoli aziendali e account GitHub del Lead DevOps (`@mrossi-dev99`).
+* **2 Host Interni & Geolocalizzazione Estratti:** Rilevati hostname `Workstation-DEV04` e `HR-PC02` + coordinate GPS esatte della sede (`41.8338 N, 12.4706 E` — Roma EUR) dai metadati EXIF/PDF.
+* **Credenziali DB & Bucket Cloud Esposti:** Individuato il file `config.env.bak` con utente `newcomp_admin` e bucket `newcompany-private-backups`.
+* **2 Account Aziendali in Data Breach:** Correlate le email aziendali con password deboli riutilizzate (`Summer2024!`, `Roma1990`).
+
+## 💻 Esempi Reali dalla Simulazione (Proof of Execution)
+
+Di seguito alcuni estratti reali dei comandi eseguiti e delle evidenze raccolte durante l'investigazione sul lab Docker:
+
+### 1. Scoperta del Server di Staging via Source Code & `robots.txt`
+```bash
+\$ curl -s http://localhost:8080 | grep "TODO"
+  <!-- TODO Marco: ricordare di rimuovere il vecchio server test sulla porta 8081! -->
+
+\$ curl -s http://localhost:8080/backup-interni/note-migrazione.txt
+Migrazione completata. Vecchio portale staging su http://localhost:8081 (/config.env.bak)
+```
+
+### 2. Estrazione Forense di Hostname Interni e Coordinate GPS (`ExifTool`)
+```bash
+\$ exiftool -Author -Creator -Software -GPSPosition sede-roma.png report-2025.pdf
+======== sede-roma.png
+Author       : Marco Rossi (Workstation-DEV04)
+Software     : Adobe Photoshop 22.4 (Windows 10)
+GPS Position : 41 deg 50' 1.68" N, 12 deg 28' 14.16" E
+======== report-2025.pdf
+Author       : e.bianchi
+Creator      : LibreOffice 6.4 - Server Interno HR-PC02
+```
+
+### 3. Esposizione Configurazione Staging & Correlazione Data Breach (`jq`)
+```bash
+\$ curl -s http://localhost:8081/config.env.bak
+APP_ENV=staging
+DB_USER=newcomp_admin
+DB_PASS=NewComp2026!Staging
+
+\$ curl -s http://localhost:8081/leak-sim.json | jq -c '.records[]'
+{"email":"m.rossi@newcompany.it","pass_hint":"Summer2024!"}
+{"email":"e.bianchi@newcompany.it","pass_hint":"Roma1990"}
+```
+
+## 🧠 Catena di Pivoting Ricostruita
 
 ```mermaid
 flowchart LR
-    A[1. Ricognizione Web<br/>Sorgente & robots.txt] -->|Path & Commenti| B[2. People OSINT<br/>Team & Naming Email]
-    B -->|File Scaricati| C[3. Metadata Forensics<br/>EXIF Foto & PDF]
-    A -->|Porta 8081| D[4. Shadow IT<br/>Staging & .env.bak]
-    B & D -->|Email + Leak| E[5. Breach Correlation<br/>Rischio Account Takeover]
+    A[Homepage :8080<br/>Commento HTML + robots.txt] -->|Path /backup-interni/| B[Note Migrazione<br/>URL Staging :8081]
+    A -->|Pagina /team.html| C[Dipendenti & File<br/>sede-roma.png + PDF]
+    C -->|ExifTool Forensics| D[Host Interni & GPS<br/>Workstation-DEV04 / HR-PC02]
+    B -->|Accesso Diretto :8081| E[Leak Credenziali<br/>config.env.bak + Breach JSON]
     style A fill:#1e3a8a,color:#fff
     style B fill:#0f766e,color:#fff
-    style C fill:#b45309,color:#fff
-    style D fill:#b91c1c,color:#fff
-    style E fill:#4c1d95,color:#fff
+    style C fill:#0369a1,color:#fff
+    style D fill:#b45309,color:#fff
+    style E fill:#b91c1c,color:#fff
 ```
 
-## 🏢 Dal Laboratorio al Mondo Reale
-
-In un incarico reale presso un'azienda, l'analista non può eseguire scansioni invasive senza autorizzazione. Questo laboratorio riproduce **in sicurezza sul tuo PC** le 5 fonti più critiche di fuga dati riscontrate negli audit reali:
-
-| Fase Investigativa | Nel Mondo Reale (Azienda Cliente) | Nel Lab (`NewCompany S.r.l.`) | Strumenti Utilizzati |
-| :--- | :--- | :--- | :--- |
-| **1. Web & Code Recon** | Analisi codice sorgente, file `robots.txt`, `sitemap.xml` e Google Dorks. | Ispezione HTML (`:8080`), commenti dev e directory `/backup-interni/`. | `curl`, `grep`, Browser DevTools |
-| **2. People & Brand OSINT** | Ricerca dipendenti su LinkedIn/GitHub e deduzione formato email. | Analisi pagina `/team.html`, individuazione ruoli, handle GitHub e email. | `curl`,OSINT manuale, Correlazione |
-| **3. Document & Image Forensics** | Estrazione metadati da bilanci PDF, brochure e foto ufficio pubbliche. | Analisi forense su `report-2025.pdf` e `sede-roma.png` (GPS e host interni). | `exiftool`, `strings` |
-| **4. Shadow IT & Staging** | Ricerca sottodomini dimenticati (`dev.`, `staging.`) via Certificate Transparency (`crt.sh`). | Accesso al portale di pre-produzione (`:8081`) e lettura file `config.env.bak`. | `curl`, Analisi configurazioni |
-| **5. Credential & Breach OSINT** | Verifica esposizione email aziendali in data breach storici (es. HaveIBeenPwned, DeHashed). | Incrocio email dipendenti con `leak-sim.json` per valutare riutilizzo password. | `jq`, Correlazione JSON |
-
-## 🚀 Avvio Rapido del Laboratorio
+## 🚀 Riproduci il Laboratorio in 30 Secondi
 
 ```bash
-cd newcompany-lab
-./generate-assets.sh   # Genera PDF e PNG con metadati EXIF/XMP reali
-docker compose up -d   # Avvia sito pubblico (:8080) e staging (:8081)
+git clone https://github.com
+cd osint-lab-part2/newcompany-lab
+./generate-assets.sh && docker compose up -d
 ```
 
-## 📚 Indice dei Moduli
+## 📚 Documentazione Completa
 
-| Modulo | Documento | Descrizione |
+| Modulo | File | Contenuto Operativo |
 | :--- | :--- | :--- |
-| **01. Setup & Metodologia** | `docs/01-setup-workstation.md` | Preparazione workstation Ubuntu, checklist OPSEC e comandi CLI reali. |
-| **02. Walkthrough Indagine** | `docs/02-investigation-walkthrough.md` | Guida operativa passo-passo con comandi, output attesi e logica di pivoting. |
-| **03. Executive Report** | `docs/03-executive-report-template.md` | Report finale completo pronto da consegnare al CISO / Management. |
+| **01. Setup & Metodologia** | `docs/01-setup-workstation.md` | Checklist OPSEC, comandi CLI reali (`crt.sh`, `dig`, `exiftool`) e Google Dorks aziendali. |
+| **02. Walkthrough Completo** | `docs/02-investigation-walkthrough.md` | Procedura dettagliata delle 5 fasi investigative e logica di pivoting. |
+| **03. Executive Report** | `docs/03-executive-report-template.md` | Report formale per il CISO con Matrice dei Rischi e Piano di Remediation (P1–P3). |
