@@ -1,6 +1,6 @@
 # 🔍 OSINT Lab — Parte 2: Hands-On Lab & Simulazione Aziendale
 
-Laboratorio pratico di **Open Source Intelligence (OSINT)** basato su container Docker isolati. Questo repository prosegue il percorso avviato in [osint-lab-part1](https://github.com), passando dalla teoria all'investigazione operativa su un target aziendale simulato (**NewCompany S.r.l.**).
+Laboratorio pratico di **Open Source Intelligence (OSINT)** basato su container Docker isolati. Questo repository prosegue il percorso avviato in [osint-lab-part1](https://github.com/michelabs01/osint-lab-part1), passando dalla teoria all'investigazione operativa su un target aziendale simulato (**NewCompany S.r.l.**).
 
 ## 🏗️ Architettura del Laboratorio
 
