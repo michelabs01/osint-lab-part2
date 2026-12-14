@@ -76,7 +76,19 @@ cd osint-lab-part2/newcompany-lab
 
 | Modulo | File | Contenuto Operativo |
 | :--- | :--- | :--- |
-| **01. Setup & Metodologia** | `docs/01-setup-workstation.md` | Checklist OPSEC, comandi CLI reali (`crt.sh`, `dig`, `exiftool`) e Google Dorks aziendali. |
-| **02. Walkthrough Completo** | `docs/02-investigation-walkthrough.md` | Procedura dettagliata delle 5 fasi investigative e logica di pivoting. |
-| **03. Executive Report** | `docs/03-executive-report-template.md` | Report formale per il CISO con Matrice dei Rischi e Piano di Remediation (P1–P3). |
-| **04. Automazione Python** | `scripts/osint-recon.py` | Script Python standard-library per estrazione automatica di email, commenti HTML e check staging. |
+| **01. Setup & Metodologia** | [docs/01-setup-workstation.md](docs/01-setup-workstation.md) | Checklist OPSEC, comandi CLI reali (`crt.sh`, `dig`, `exiftool`) e Google Dorks aziendali. |
+| **02. Walkthrough Completo** | [docs/02-investigation-walkthrough.md](docs/02-investigation-walkthrough.md) | Procedura dettagliata delle 5 fasi investigative e logica di pivoting. |
+| **03. Executive Report** | [docs/03-executive-report-template.md](docs/03-executive-report-template.md) | Report formale per il CISO con Matrice dei Rischi e Piano di Remediation (P1–P3). |
+| **04. Automazione Python** | [scripts/osint-recon.py](scripts/osint-recon.py) | Script Python standard-library per estrazione automatica di email, commenti HTML e check staging. |
+
+## 📊 Sintesi Executive Report (Rischi & Remediation)
+
+Estratto dal deliverable finale consegnato al CISO di **NewCompany S.r.l.** ([leggi il report integrale](docs/03-executive-report-template.md)):
+
+| ID | Criticità Rilevata | Severità | Azione di Remediation (Priorità) |
+| :--- | :--- | :--- | :--- |
+| **OSINT-01** | Portale Staging (`:8081`) accessibile pubblicamente | **Critica** | **P1 (24h):** Isolare dietro VPN / IP Whitelisting o spegnere l'istanza. |
+| **OSINT-02** | Credenziali DB esposte in `config.env.bak` | **Critica** | **P1 (24h):** Rimuovere i file `.bak` e ruotare immediatamente le password DB. |
+| **OSINT-03** | Account dipendenti rilevati in Data Breach esterni | **Alta** | **P1 (48h):** Forzare reset password e imporre MFA su tutti gli accessi. |
+| **OSINT-04** | Metadati EXIF/PDF con hostname interni e GPS sede | **Media** | **P3 (30gg):** Automatizzare lo stripping dei metadati (`exiftool -all=`) prima della pubblicazione. |
+| **OSINT-05** | Commenti sorgente HTML e percorsi in `robots.txt` | **Bassa** | **P2 (7gg):** Rimuovere `/backup-interni/` e pulire i commenti in produzione. |
