@@ -18,16 +18,16 @@ Di seguito alcuni estratti reali dei comandi eseguiti e delle evidenze raccolte 
 
 ### 1. Scoperta del Server di Staging via Source Code & `robots.txt`
 ```bash
-\$ curl -s http://localhost:8080 | grep "TODO"
+$curl -s http://localhost:8080 | grep "TODO"
   <!-- TODO Marco: ricordare di rimuovere il vecchio server test sulla porta 8081! -->
 
-\$ curl -s http://localhost:8080/backup-interni/note-migrazione.txt
+$curl -s http://localhost:8080/backup-interni/note-migrazione.txt
 Migrazione completata. Vecchio portale staging su http://localhost:8081 (/config.env.bak)
 ```
 
 ### 2. Estrazione Forense di Hostname Interni e Coordinate GPS (`ExifTool`)
 ```bash
-\$ exiftool -Author -Creator -Software -GPSPosition sede-roma.png report-2025.pdf
+$exiftool -Author -Creator -Software -GPSPosition sede-roma.png report-2025.pdf
 ======== sede-roma.png
 Author       : Marco Rossi (Workstation-DEV04)
 Software     : Adobe Photoshop 22.4 (Windows 10)
@@ -39,12 +39,12 @@ Creator      : LibreOffice 6.4 - Server Interno HR-PC02
 
 ### 3. Esposizione Configurazione Staging & Correlazione Data Breach (`jq`)
 ```bash
-\$ curl -s http://localhost:8081/config.env.bak
+$curl -s http://localhost:8081/config.env.bak
 APP_ENV=staging
 DB_USER=newcomp_admin
 DB_PASS=NewComp2026!Staging
 
-\$ curl -s http://localhost:8081/leak-sim.json | jq -c '.records[]'
+$curl -s http://localhost:8081/leak-sim.json | jq -c '.records[]'
 {"email":"m.rossi@newcompany.it","pass_hint":"Summer2024!"}
 {"email":"e.bianchi@newcompany.it","pass_hint":"Roma1990"}
 ```
@@ -67,7 +67,7 @@ flowchart LR
 ## 🚀 Riproduci il Laboratorio in 30 Secondi
 
 ```bash
-git clone https://github.com
+git clone https://github.com/michelabs01/osint-lab-part2.git
 cd osint-lab-part2/newcompany-lab
 ./generate-assets.sh && docker compose up -d
 ```
