@@ -79,5 +79,4 @@ cd osint-lab-part2/newcompany-lab
 | **01. Setup & Metodologia** | `docs/01-setup-workstation.md` | Checklist OPSEC, comandi CLI reali (`crt.sh`, `dig`, `exiftool`) e Google Dorks aziendali. |
 | **02. Walkthrough Completo** | `docs/02-investigation-walkthrough.md` | Procedura dettagliata delle 5 fasi investigative e logica di pivoting. |
 | **03. Executive Report** | `docs/03-executive-report-template.md` | Report formale per il CISO con Matrice dei Rischi e Piano di Remediation (P1–P3). |
-
 | **04. Automazione Python** | `scripts/osint-recon.py` | Script Python standard-library per estrazione automatica di email, commenti HTML e check staging. |
