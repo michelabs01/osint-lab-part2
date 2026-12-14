@@ -1,0 +1,16 @@
+services:
+  web-prod:
+    image: nginx:alpine
+    container_name: newcompany-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./www:/usr/share/nginx/html:ro
+
+  web-staging:
+    image: nginx:alpine
+    container_name: newcompany-staging
+    ports:
+      - "8081:80"
+    volumes:
+      - ./staging:/usr/share/nginx/html:ro
