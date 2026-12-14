@@ -35,3 +35,5 @@ flowchart LR
 | :--- | :--- | :--- |
 | **01. Setup Workstation** | `docs/01-setup-workstation.md` | Preparazione leggera dell'ambiente Ubuntu e tool CLI essenziali. |
 | **02. Walkthrough Indagine** | `docs/02-investigation-walkthrough.md` | Mandato investigativo su **NewCompany S.r.l.** e soluzioni delle 5 sfide OSINT. |
+
+| **03. Executive Report** | `docs/03-executive-report-template.md` | Modello professionale di reportistica finale per la consegna al cliente/CISO. |
